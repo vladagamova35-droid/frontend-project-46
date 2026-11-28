@@ -1,16 +1,15 @@
-import fs from 'node:fs'
-import path from 'node:path'
+import { load } from 'js-yaml';
 
-const parseFile = (filepath) => {
-    const fullPath = path.resolve(process.cwd(), filepath)
-    const ext = path.extname(fullPath).toLowerCase()
-    const content = fs.readFileSync(fullPath, 'utf-8')
+const parse = (data, format) => {
+  switch (format) {
+    case 'json':
+      return JSON.parse(data);
+    case 'yml':
+    case 'yaml':
+      return load(data);
+    default:
+      throw new Error(`Unknown format: ${format}`);
+  }
+};
 
-    if (ext === '.json') {
-        return JSON.parse(content)
-    }
-
-    throw new Error(`Unsupported file extension: ${ext}`);
-}
-
-export default parseFile
+export default parse;

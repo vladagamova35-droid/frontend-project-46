@@ -22,8 +22,22 @@ cd frontend-project-46
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Сравнение двух плоских YAML-файлов
 
+```bash
+gendiff filepath1.yml filepath2.yml
+```
+
+```text
+{
+    - follow: false
+    host: hexlet.io
+    - proxy: 123.234.53.22
+    - timeout: 50
+    + timeout: 20
+    + verbose: true
+}
+```
 ---
 
 <details>
