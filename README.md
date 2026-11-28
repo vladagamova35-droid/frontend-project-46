@@ -1,6 +1,6 @@
 # Вычислитель отличий (JS)
 
-[![hexlet-check](https://github.com/vladagamova35-droid/frontend-project-46/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/vladagamova35-droid/frontend-project-46/actions)
+[![hexlet-check](https://github.com/vladagamova35-droid/frontend-project-46/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/vladagamova35-droid/frontend-project-46/actions/workflows/hexlet-check.yml)
 
 Узнаете, как создавать cli приложения, парсить и форматировать данные в json, yaml. Научитесь проектировать архитектуру приложений. А также писать unit-тесты.
 
