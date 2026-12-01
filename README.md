@@ -38,6 +38,9 @@ gendiff filepath1.yml filepath2.yml
     + verbose: true
 }
 ```
+
+ https://asciinema.org/connect/b69a2038-3b59-48ca-929e-e71e77f17e7f
+ 
 ---
 
 <details>
