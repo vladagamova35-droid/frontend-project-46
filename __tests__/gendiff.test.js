@@ -1,37 +1,27 @@
-import { describe, test, expect } from 'vitest';
-import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs';
+import { describe, test, expect } from 'vitest';
 import genDiff from '../src/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const getFixturePath = (filename) => path.join(__dirname, '..', '__fixtures__', filename);
+const readFixture = (filename) => fs.readFileSync(getFixturePath(filename), 'utf-8').replace(/\r\n/g, '\n').trim();
 
-const expectedFlatDiff = [
-  '{',
-  '  - follow: false',
-  '    host: hexlet.io',
-  '  - proxy: 123.234.53.22',
-  '  - timeout: 50',
-  '  + timeout: 20',
-  '  + verbose: true',
-  '}',
-].join('\n');
+describe('gendiff', () => {
+  const expectedStylish = readFixture('expected_stylish.txt');
 
-describe('gendiff flat files', () => {
-  test('compares flat JSON files', () => {
-    const file1 = getFixturePath('file1.json');
-    const file2 = getFixturePath('file2.json');
+  test.each([
+    ['file1.json', 'file2.json'],
+    ['file1.yml', 'file2.yml'],
+  ])('compares nested %s and %s with stylish formatter', (file1, file2) => {
+    const filepath1 = getFixturePath(file1);
+    const filepath2 = getFixturePath(file2);
 
-    expect(genDiff(file1, file2)).toBe(expectedFlatDiff);
-  });
-
-  test('compares flat YAML (.yml) files', () => {
-    const file1 = getFixturePath('file1.yml');
-    const file2 = getFixturePath('file2.yml');
-
-    expect(genDiff(file1, file2)).toBe(expectedFlatDiff);
+    expect(genDiff(filepath1, filepath2)).toBe(expectedStylish);
+    expect(genDiff(filepath1, filepath2, 'stylish')).toBe(expectedStylish);
   });
 
   test('throws error for unsupported format', () => {
@@ -40,4 +30,15 @@ describe('gendiff flat files', () => {
 
     expect(() => genDiff(file1, unsupported)).toThrow();
   });
+
+  test.each([
+    ['file1.json', 'file2.json'],
+    ['file1.yml', 'file2.yml'],
+  ])('compares nested %s and %s with plain formatter', (file1, file2) => {
+    const expectedPlain = readFixture('expected_plain.txt')
+    const filepath1 = getFixturePath(file1)
+    const filepath2 = getFixturePath(file2)
+
+    expect(genDiff(filepath1, filepath2, 'plain')).toBe(expectedPlain)
+  })
 });
