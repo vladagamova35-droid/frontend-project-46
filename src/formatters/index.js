@@ -1,15 +1,16 @@
 import formatStylish from './stylish.js';
 import formatPlain from './plain.js';
+import formatJson from './json.js';
 
-const format = (tree, formatName = 'stylish') => {
-  switch (formatName) {
-    case 'stylish':
-      return formatStylish(tree);
-      case 'plain':
-        return formatPlain(tree)
-    default:
-      throw new Error(`Unknown format: ${formatName}`);
-  }
+const formatters = {
+  stylish: formatStylish,
+  plain: formatPlain,
+  json: formatJson,
 };
 
-export default format;
+export default (diffTree, formatName = 'stylish') => {
+  if (!Object.hasOwn(formatters, formatName)) {
+    throw new Error(`Unknown format: ${formatName}`);
+  }
+  return formatters[formatName](diffTree);
+};

@@ -1,60 +1,52 @@
-const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const spacesCount = 4;
+const leftShift = 2;
 
-const getIndent = (depth, spacesCount = 4, leftShift = 0) => {
-  const size = Math.max(depth * spacesCount - leftShift, 0);
-  return ' '.repeat(size);
-};
+const getIndent = (depth) => ' '.repeat(depth * spacesCount - leftShift);
+const getBracketIndent = (depth) => ' '.repeat(depth * spacesCount - spacesCount);
 
-const stringifyValue = (value, depth, spacesCount = 4) => {
-  if (!isPlainObject(value)) {
-    if (value === null) {
-      return 'null';
-    }
+const stringify = (value, depth) => {
+  if (typeof value !== 'object' || value === null) {
     return String(value);
   }
 
-  const currentIndent = getIndent(depth, spacesCount);
-  const bracketIndent = getIndent(depth - 1, spacesCount);
+  const currentIndent = ' '.repeat(depth * spacesCount);
+  const bracketIndent = getBracketIndent(depth);
   const lines = Object.entries(value).map(
-    ([k, v]) => `${currentIndent}${k}: ${stringifyValue(v, depth + 1, spacesCount)}`,
+    ([key, val]) => `${currentIndent}${key}: ${stringify(val, depth + 1)}`,
   );
 
-  return ['{', ...lines, `${bracketIndent}}`].join('\n');
+  return `{\n${lines.join('\n')}\n${bracketIndent}}`;
 };
 
-const formatStylish = (tree) => {
-  const spacesCount = 4;
-  const signShift = 2;
-
+const formatStylish = (diffTree) => {
   const iter = (nodes, depth) => {
-    const indent = getIndent(depth, spacesCount);
-    const signIndent = getIndent(depth, spacesCount, signShift);
-    const bracketIndent = getIndent(depth - 1, spacesCount);
+    const indent = getIndent(depth);
+    const bracketIndent = getBracketIndent(depth);
 
-    const lines = nodes.flatMap((node) => {
+    const lines = nodes.map((node) => {
       switch (node.type) {
-        case 'nested':
-          return `${indent}${node.key}: ${iter(node.children, depth + 1)}`;
         case 'added':
-          return `${signIndent}+ ${node.key}: ${stringifyValue(node.value, depth + 1, spacesCount)}`;
+          return `${indent}+ ${node.key}: ${stringify(node.value, depth + 1)}`;
         case 'deleted':
-          return `${signIndent}- ${node.key}: ${stringifyValue(node.value, depth + 1, spacesCount)}`;
+          return `${indent}- ${node.key}: ${stringify(node.value, depth + 1)}`;
         case 'unchanged':
-          return `${indent}${node.key}: ${stringifyValue(node.value, depth + 1, spacesCount)}`;
+          return `${indent}  ${node.key}: ${stringify(node.value, depth + 1)}`;
         case 'changed':
           return [
-            `${signIndent}- ${node.key}: ${stringifyValue(node.oldValue, depth + 1, spacesCount)}`,
-            `${signIndent}+ ${node.key}: ${stringifyValue(node.newValue, depth + 1, spacesCount)}`,
-          ];
+            `${indent}- ${node.key}: ${stringify(node.oldValue, depth + 1)}`,
+            `${indent}+ ${node.key}: ${stringify(node.newValue, depth + 1)}`,
+          ].join('\n');
+        case 'nested':
+          return `${indent}  ${node.key}: ${iter(node.children, depth + 1)}`;
         default:
           throw new Error(`Unknown node type: ${node.type}`);
       }
     });
 
-    return ['{', ...lines, `${bracketIndent}}`].join('\n');
+    return `{\n${lines.join('\n')}\n${bracketIndent}}`;
   };
 
-  return iter(tree, 1);
+  return iter(diffTree, 1);
 };
 
 export default formatStylish;
